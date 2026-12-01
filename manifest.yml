@@ -1,0 +1,159 @@
+modules:
+  jira:projectPage:
+    - key: shipcheck-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: ShipCheck
+      layout: basic
+
+  rovo:agent:
+    - key: release-captain
+      name: Release Captain
+      description: "Tells you whether a Jira release is ready to ship, why, and what to fix first."
+      prompt: resource:agent-prompt;prompt.txt
+      conversationStarters:
+        - Is our next release ready to ship?
+        - What is blocking the release?
+        - Draft release notes for the next version
+        - Publish a go/no-go page for this release
+      actions:
+        - get-release-readiness
+        - list-release-blockers
+        - draft-release-notes
+        - publish-go-no-go
+        - list-releases
+
+  rovo:mcp:
+    - key: shipcheck-mcp
+      name: ShipCheck release readiness
+      tools:
+        - get-release-readiness
+        - list-release-blockers
+        - draft-release-notes
+        - list-releases
+
+  action:
+    - key: get-release-readiness
+      name: Get release readiness
+      function: getReleaseReadiness
+      actionVerb: GET
+      description: "Score how ready a Jira release (fix version) is to ship, 0-100, with a Go / Go with risks / No-go verdict and the reason for each check. Use when asked if a release is ready, safe or on track."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, for example SHIP. Defaults to the project the user is viewing.
+        version:
+          title: Version
+          type: string
+          required: false
+          description: Release / fix version name, for example 2.4.0. Defaults to the next unreleased version.
+
+    - key: list-release-blockers
+      name: List release blockers
+      function: listReleaseBlockers
+      actionVerb: GET
+      description: "List work items putting a Jira release at risk (open high-priority bugs, flagged, unassigned or stale items) with the reason for each. Use when asked what blocks a release."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the current project.
+        version:
+          title: Version
+          type: string
+          required: false
+          description: Release / fix version name. Defaults to the next unreleased version.
+
+    - key: draft-release-notes
+      name: Draft release notes
+      function: draftNotes
+      actionVerb: GET
+      description: "Draft Markdown release notes for a Jira release from its completed work items, grouped into features, improvements and fixes, plus known open items."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the current project.
+        version:
+          title: Version
+          type: string
+          required: false
+          description: Release / fix version name. Defaults to the next unreleased version.
+
+    - key: publish-go-no-go
+      name: Publish go/no-go page
+      function: publishGoNoGo
+      actionVerb: CREATE
+      description: "Create or update a Confluence page recording the go/no-go review of a Jira release: score, verdict, checks and linked work items. Needs a Confluence space key."
+      inputs:
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: true
+          description: Key of the Confluence space to publish in.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the current project.
+        version:
+          title: Version
+          type: string
+          required: false
+          description: Release / fix version name. Defaults to the next unreleased version.
+
+    - key: list-releases
+      name: List releases
+      function: listReleases
+      actionVerb: GET
+      description: "List the releases (fix versions) of a Jira project with due dates, or list projects when no project key is given. Use to find the version name."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Leave empty to list projects.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getReleaseReadiness
+      handler: index.getReleaseReadiness
+    - key: listReleaseBlockers
+      handler: index.listReleaseBlockers
+    - key: draftNotes
+      handler: index.draftNotes
+    - key: publishGoNoGo
+      handler: index.publishGoNoGo
+    - key: listReleases
+      handler: index.listReleases
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: src/prompts
+
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+  licensing:
+    enabled: false
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-content.summary
+    - search:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - storage:app
