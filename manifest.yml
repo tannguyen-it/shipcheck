@@ -11,7 +11,8 @@ modules:
   rovo:agent:
     - key: release-captain
       name: Release Captain
-      description: "Tells you whether a Jira release is ready to ship, why, and what to fix first."
+      description: "Tells you whether a Jira release is ready to ship, why, and what
+        to fix first."
       prompt: resource:agent-prompt;prompt.txt
       conversationStarters:
         - Is our next release ready to ship?
@@ -39,24 +40,30 @@ modules:
       name: Get release readiness
       function: getReleaseReadiness
       actionVerb: GET
-      description: "Score how ready a Jira release (fix version) is to ship, 0-100, with a Go / Go with risks / No-go verdict and the reason for each check. Use when asked if a release is ready, safe or on track."
+      description: "Score how ready a Jira release (fix version) is to ship, 0-100,
+        with a Go / Go with risks / No-go verdict and the reason for each check.
+        Use when asked if a release is ready, safe or on track."
       inputs:
         projectKey:
           title: Project key
           type: string
           required: false
-          description: Jira project key, for example SHIP. Defaults to the project the user is viewing.
+          description: Jira project key, for example SHIP. Defaults to the project the
+            user is viewing.
         version:
           title: Version
           type: string
           required: false
-          description: Release / fix version name, for example 2.4.0. Defaults to the next unreleased version.
+          description: Release / fix version name, for example 2.4.0. Defaults to the next
+            unreleased version.
 
     - key: list-release-blockers
       name: List release blockers
       function: listReleaseBlockers
       actionVerb: GET
-      description: "List work items putting a Jira release at risk (open high-priority bugs, flagged, unassigned or stale items) with the reason for each. Use when asked what blocks a release."
+      description: "List work items putting a Jira release at risk (open high-priority
+        bugs, flagged, unassigned or stale items) with the reason for each. Use
+        when asked what blocks a release."
       inputs:
         projectKey:
           title: Project key
@@ -73,7 +80,9 @@ modules:
       name: Draft release notes
       function: draftNotes
       actionVerb: GET
-      description: "Draft Markdown release notes for a Jira release from its completed work items, grouped into features, improvements and fixes, plus known open items."
+      description: "Draft Markdown release notes for a Jira release from its completed
+        work items, grouped into features, improvements and fixes, plus known
+        open items."
       inputs:
         projectKey:
           title: Project key
@@ -90,7 +99,9 @@ modules:
       name: Publish go/no-go page
       function: publishGoNoGo
       actionVerb: CREATE
-      description: "Create or update a Confluence page recording the go/no-go review of a Jira release: score, verdict, checks and linked work items. Needs a Confluence space key."
+      description: "Create or update a Confluence page recording the go/no-go review
+        of a Jira release: score, verdict, checks and linked work items. Needs a
+        Confluence space key."
       inputs:
         spaceKey:
           title: Confluence space key
@@ -112,7 +123,9 @@ modules:
       name: List releases
       function: listReleases
       actionVerb: GET
-      description: "List the releases (fix versions) of a Jira project with due dates, or list projects when no project key is given. Use to find the version name."
+      description: "List the releases (fix versions) of a Jira project with due dates,
+        or list projects when no project key is given. Use to find the version
+        name."
       inputs:
         projectKey:
           title: Project key
@@ -141,7 +154,7 @@ resources:
     path: src/prompts
 
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/8c002438-285a-4d96-93e9-55cc76fd6a7e
   runtime:
     name: nodejs22.x
   licensing:

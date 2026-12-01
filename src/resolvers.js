@@ -1,4 +1,7 @@
-import Resolver from '@forge/resolver';
+import ResolverModule from '@forge/resolver';
+
+// Interop guard: the CommonJS package can surface as a namespace object when bundled.
+const Resolver = ResolverModule.default || ResolverModule;
 import { collectSnapshot, listVersions, getSiteUrl, publishConfluencePage } from './data/collect.js';
 import { scoreRelease } from './engine/score.js';
 import { draftReleaseNotes, goNoGoStorage } from './engine/notes.js';

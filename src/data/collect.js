@@ -1,16 +1,16 @@
-import api, { route } from '@forge/api';
+import { asUser, asApp, route } from '@forge/api';
 
 /** Call a product API as the user, falling back to the app identity (e.g. when user consent is missing). */
 async function call(product, r, opts = {}) {
   const fn = product === 'jira' ? 'requestJira' : 'requestConfluence';
   let res;
   try {
-    res = await api.asUser()[fn](r, { headers: { Accept: 'application/json', ...(opts.headers || {}) }, ...opts });
+    res = await asUser()[fn](r, { headers: { Accept: 'application/json', ...(opts.headers || {}) }, ...opts });
   } catch (e) {
     res = null;
   }
   if (!res || res.status === 401 || res.status === 403) {
-    res = await api.asApp()[fn](r, { headers: { Accept: 'application/json', ...(opts.headers || {}) }, ...opts });
+    res = await asApp()[fn](r, { headers: { Accept: 'application/json', ...(opts.headers || {}) }, ...opts });
   }
   if (!res.ok) {
     const text = await res.text();
