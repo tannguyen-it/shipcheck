@@ -55,6 +55,8 @@ function App() {
   const [notes, setNotes] = useState(null);
   const [spaceKey, setSpaceKey] = useState('');
   const [published, setPublished] = useState(null);
+  const [publishError, setPublishError] = useState(null);
+  const [publishing, setPublishing] = useState(false);
 
   useEffect(() => {
     if (!projectKey) return;
@@ -193,16 +195,25 @@ function App() {
               </Box>
               <Button
                 appearance="primary"
-                isDisabled={!spaceKey}
-                onClick={() =>
+                isDisabled={!spaceKey || publishing}
+                onClick={() => {
+                  setPublishing(true);
+                  setPublishError(null);
+                  setPublished(null);
                   invoke('publishGoNoGo', { projectKey, versionId, spaceKey: spaceKey.trim().toUpperCase() })
                     .then((x) => setPublished(x.url))
-                    .catch((e) => setError(e.message))
-                }
+                    .catch((e) => setPublishError(e.message))
+                    .finally(() => setPublishing(false));
+                }}
               >
                 Publish go/no-go page
               </Button>
             </Inline>
+            {publishError ? (
+              <SectionMessage appearance="warning" title="Could not publish">
+                <Text>{publishError.replace(/^There was an error invoking the function - /, '')}</Text>
+              </SectionMessage>
+            ) : null}
             {published ? (
               <SectionMessage appearance="success" title="Published">
                 <Link href={published} openNewTab>

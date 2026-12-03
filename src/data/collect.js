@@ -103,8 +103,9 @@ export async function findReleaseNotes(version) {
   try {
     const name = version.name.replace(/"/g, '');
     const cql = `type = page AND title ~ "${name}" AND (title ~ "release notes" OR text ~ "release notes")`;
-    const data = await confluence(route`/wiki/rest/api/search?cql=${cql}&limit=5`);
-    const hit = (data.results || [])[0];
+    const data = await confluence(route`/wiki/rest/api/search?cql=${cql}&limit=10`);
+    // Ignore ShipCheck's own go/no-go pages: they mention "release notes" but are not release notes.
+    const hit = (data.results || []).find((r) => !/^go\/no-go/i.test(r.content?.title || r.title || ''));
     if (!hit) return { found: false };
     const base = data._links?.base || '';
     return { found: true, title: hit.content?.title || hit.title, url: base + (hit.url || hit.content?._links?.webui || '') };
